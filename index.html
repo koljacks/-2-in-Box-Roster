@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2-in-Box Roster System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1><i class="fas fa-users-cog"></i> 2-in-Box Roster System</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn btn-secondary" onclick="importData()">
+                        <i class="fas fa-upload"></i> Import
+                    </button>
+                    <div class="coverage-indicator">
+                        <span id="coveragePercent">0%</span>
+                        <span class="coverage-label">Coverage</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" onclick="showTab('dashboard')">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="showTab('teams')">
+                <i class="fas fa-users"></i> Teams
+            </button>
+            <button class="tab-btn" onclick="showTab('qa-personnel')">
+                <i class="fas fa-user-tie"></i> QA Personnel
+            </button>
+            <button class="tab-btn" onclick="showTab('assignments')">
+                <i class="fas fa-link"></i> Assignments
+            </button>
+            <button class="tab-btn" onclick="showTab('reports')">
+                <i class="fas fa-chart-bar"></i> Reports
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Quick Stats -->
+                    <div class="stats-card">
+                        <h3><i class="fas fa-users"></i> Teams Overview</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" id="totalTeams">0</span>
+                                <span class="stat-label">Total Teams</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="coveredTeams">0</span>
+                                <span class="stat-label">Covered</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="uncoveredTeams">0</span>
+                                <span class="stat-label">Uncovered</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QA Stats -->
+                    <div class="stats-card">
+                        <h3><i class="fas fa-user-tie"></i> QA Overview</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" id="totalQAs">0</span>
+                                <span class="stat-label">Total QAs</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="availableQAs">0</span>
+                                <span class="stat-label">Available</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="maxCapacityQAs">0</span>
+                                <span class="stat-label">At Capacity</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Assignments -->
+                    <div class="assignments-overview">
+                        <h3><i class="fas fa-link"></i> Current Assignments</h3>
+                        <div id="currentAssignments" class="assignments-list">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+
+                    <!-- Uncovered Teams Alert -->
+                    <div class="alerts-section">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Alerts</h3>
+                        <div id="alertsList" class="alerts-list">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teams Tab -->
+            <div id="teams-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-users"></i> Team Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('teamModal')">
+                        <i class="fas fa-plus"></i> Add Team
+                    </button>
+                </div>
+                <div class="teams-grid" id="teamsGrid">
+                    <!-- Dynamic team cards -->
+                </div>
+            </div>
+
+            <!-- QA Personnel Tab -->
+            <div id="qa-personnel-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-user-tie"></i> QA Personnel Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('qaModal')">
+                        <i class="fas fa-plus"></i> Add QA
+                    </button>
+                </div>
+                <div class="qa-grid" id="qaGrid">
+                    <!-- Dynamic QA cards -->
+                </div>
+            </div>
+
+            <!-- Assignments Tab -->
+            <div id="assignments-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-link"></i> Assignment Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('assignmentModal')">
+                        <i class="fas fa-plus"></i> Create Assignment
+                    </button>
+                </div>
+                <div class="assignments-table-container">
+                    <table class="assignments-table">
+                        <thead>
+                            <tr>
+                                <th>QA Name</th>
+                                <th>Team</th>
+                                <th>Shift</th>
+                                <th>Workload</th>
+                                <th>Assigned Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentsTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+                    <button class="btn btn-secondary" onclick="generateReport()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Coverage Report</h3>
+                        <div id="coverageReport" class="report-content">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h3>QA Utilization</h3>
+                        <div id="utilizationReport" class="report-content">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Team Modal -->
+    <div id="teamModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> Add/Edit Team</h3>
+                <button class="modal-close" onclick="closeModal('teamModal')">&times;</button>
+            </div>
+            <form id="teamForm" class="modal-form">
+                <div class="form-group">
+                    <label for="teamName">Team Name *</label>
+                    <input type="text" id="teamName" name="name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teamType">Team Type *</label>
+                        <select id="teamType" name="type" required>
+                            <option value="">Select Type</option>
+                            <option value="Customer Service">Customer Service</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Back Office">Back Office</option>
+                            <option value="Quality Assurance">Quality Assurance</option>
+                            <option value="Training">Training</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teamSize">Team Size *</label>
+                        <input type="number" id="teamSize" name="size" min="1" max="100" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teamShift">Shift *</label>
+                        <select id="teamShift" name="shift" required>
+                            <option value="">Select Shift</option>
+                            <option value="morning">Morning (06:00-14:00)</option>
+                            <option value="afternoon">Afternoon (14:00-22:00)</option>
+                            <option value="night">Night (22:00-06:00)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teamManager">Team Manager</label>
+                        <input type="text" id="teamManager" name="manager">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="teamLocation">Location</label>
+                    <input type="text" id="teamLocation" name="location" placeholder="Main Floor">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('teamModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Team</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- QA Modal -->
+    <div id="qaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-tie"></i> Add/Edit QA Personnel</h3>
+                <button class="modal-close" onclick="closeModal('qaModal')">&times;</button>
+            </div>
+            <form id="qaForm" class="modal-form">
+                <div class="form-group">
+                    <label for="qaName">Full Name *</label>
+                    <input type="text" id="qaName" name="name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="qaLevel">QA Level *</label>
+                        <select id="qaLevel" name="level" required>
+                            <option value="">Select Level</option>
+                            <option value="Junior QA">Junior QA</option>
+                            <option value="Senior QA">Senior QA</option>
+                            <option value="Lead QA">Lead QA</option>
+                            <option value="QA Manager">QA Manager</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="qaShift">Primary Shift *</label>
+                        <select id="qaShift" name="shift" required>
+                            <option value="">Select Shift</option>
+                            <option value="morning">Morning (06:00-14:00)</option>
+                            <option value="afternoon">Afternoon (14:00-22:00)</option>
+                            <option value="night">Night (22:00-06:00)</option>
+                            <option value="flexible">Flexible</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="qaEmail">Email</label>
+                        <input type="email" id="qaEmail" name="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="qaMaxTeams">Max Teams</label>
+                        <input type="number" id="qaMaxTeams" name="maxTeams" min="1" max="3" value="3">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="qaSkills">Skills (comma-separated)</label>
+                    <input type="text" id="qaSkills" name="skills" placeholder="Customer Service, Technical Support">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('qaModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save QA</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="assignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-link"></i> Create Assignment</h3>
+                <button class="modal-close" onclick="closeModal('assignmentModal')">&times;</button>
+            </div>
+            <form id="assignmentForm" class="modal-form">
+                <div class="form-group">
+                    <label for="assignQA">Select QA *</label>
+                    <select id="assignQA" name="qaId" required>
+                        <option value="">Select QA Personnel</option>
+                    </select>
+                    <div class="qa-info" id="qaInfo" style="display: none;">
+                        <small class="text-muted">Current workload: <span id="qaCurrentWorkload">0</span>% | Teams: <span id="qaCurrentTeams">0</span>/3</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="assignTeam">Select Team *</label>
+                    <select id="assignTeam" name="teamId" required>
+                        <option value="">Select Team</option>
+                    </select>
+                    <div class="team-info" id="teamInfo" style="display: none;">
+                        <small class="text-muted">Shift: <span id="teamShiftInfo"></span> | Size: <span id="teamSizeInfo">0</span> members</small>
+                    </div>
+                </div>
+                <div class="assignment-preview" id="assignmentPreview" style="display: none;">
+                    <h4>Assignment Preview</h4>
+                    <div class="preview-content">
+                        <div class="preview-item">
+                            <strong>Workload Impact:</strong> <span id="previewWorkload">+0%</span>
+                        </div>
+                        <div class="preview-item">
+                            <strong>Shift Match:</strong> <span id="previewShiftMatch">Yes</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('assignmentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config-loader.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/roster.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

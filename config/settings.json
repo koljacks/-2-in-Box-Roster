@@ -1,0 +1,57 @@
+{
+  "system": {
+    "name": "2-in-Box Roster System",
+    "version": "1.0.0",
+    "maxTeamsPerQA": 3,
+    "autoSave": true,
+    "theme": "light"
+  },
+  "shifts": {
+    "morning": {
+      "name": "Morning Shift",
+      "startTime": "06:00",
+      "endTime": "14:00",
+      "code": "MS"
+    },
+    "afternoon": {
+      "name": "Afternoon Shift", 
+      "startTime": "14:00",
+      "endTime": "22:00",
+      "code": "AS"
+    },
+    "night": {
+      "name": "Night Shift",
+      "startTime": "22:00",
+      "endTime": "06:00",
+      "code": "NS"
+    }
+  },
+  "teamTypes": [
+    "Customer Service",
+    "Technical Support", 
+    "Sales",
+    "Back Office",
+    "Quality Assurance",
+    "Training"
+  ],
+  "qaLevels": [
+    "Junior QA",
+    "Senior QA", 
+    "Lead QA",
+    "QA Manager"
+  ],
+  "defaultSettings": {
+    "workDaysPerWeek": 5,
+    "hoursPerShift": 8,
+    "breakTime": 60,
+    "minimumCoverage": 80
+  },
+  "notifications": {
+    "enabled": true,
+    "types": {
+      "assignment": true,
+      "coverage": true,
+      "conflicts": true
+    }
+  }
+}

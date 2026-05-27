@@ -1,0 +1,202 @@
+{
+  "teamTemplates": {
+    "customerService": {
+      "name": "Customer Service Team",
+      "type": "Customer Service",
+      "size": 15,
+      "defaultSkills": ["Communication", "Problem Solving", "Product Knowledge"],
+      "recommendedQALevel": ["Senior QA", "Lead QA"],
+      "workloadMultiplier": 1.0,
+      "description": "Handles inbound customer inquiries, complaints, and general support requests"
+    },
+    "technicalSupport": {
+      "name": "Technical Support Team",
+      "type": "Technical Support", 
+      "size": 12,
+      "defaultSkills": ["Technical Troubleshooting", "System Knowledge", "Documentation"],
+      "recommendedQALevel": ["Senior QA", "Lead QA"],
+      "workloadMultiplier": 1.2,
+      "description": "Provides technical assistance and resolves complex technical issues"
+    },
+    "sales": {
+      "name": "Sales Team",
+      "type": "Sales",
+      "size": 18,
+      "defaultSkills": ["Sales Techniques", "Product Knowledge", "CRM Systems"],
+      "recommendedQALevel": ["Senior QA", "QA Manager"],
+      "workloadMultiplier": 0.8,
+      "description": "Focuses on lead generation, sales conversion, and revenue growth"
+    },
+    "backOffice": {
+      "name": "Back Office Team",
+      "type": "Back Office",
+      "size": 10,
+      "defaultSkills": ["Data Processing", "Administrative Tasks", "Documentation"],
+      "recommendedQALevel": ["Junior QA", "Senior QA"],
+      "workloadMultiplier": 0.6,
+      "description": "Handles administrative tasks, data entry, and backend processing"
+    },
+    "qualityAssurance": {
+      "name": "Quality Assurance Team",
+      "type": "Quality Assurance",
+      "size": 8,
+      "defaultSkills": ["Quality Control", "Process Improvement", "Analytics"],
+      "recommendedQALevel": ["Lead QA", "QA Manager"],
+      "workloadMultiplier": 1.5,
+      "description": "Monitors quality standards and implements improvement processes"
+    },
+    "training": {
+      "name": "Training Team",
+      "type": "Training", 
+      "size": 6,
+      "defaultSkills": ["Training Delivery", "Curriculum Development", "Assessment"],
+      "recommendedQALevel": ["Senior QA", "QA Manager"],
+      "workloadMultiplier": 1.1,
+      "description": "Develops and delivers training programs for new and existing staff"
+    }
+  },
+  "qaTemplates": {
+    "juniorQA": {
+      "level": "Junior QA",
+      "maxTeams": 2,
+      "recommendedSkills": ["Basic Quality Assurance", "Communication", "Learning Agility"],
+      "minExperience": "0-2 years",
+      "workloadCapacity": 60,
+      "description": "Entry-level QA role focusing on basic quality checks and learning"
+    },
+    "seniorQA": {
+      "level": "Senior QA",
+      "maxTeams": 3,
+      "recommendedSkills": ["Advanced Quality Assurance", "Process Improvement", "Training"],
+      "minExperience": "2-5 years",
+      "workloadCapacity": 85,
+      "description": "Experienced QA professional handling multiple teams and complex processes"
+    },
+    "leadQA": {
+      "level": "Lead QA",
+      "maxTeams": 3,
+      "recommendedSkills": ["Quality Leadership", "Process Design", "Performance Management"],
+      "minExperience": "5-8 years", 
+      "workloadCapacity": 90,
+      "description": "Senior QA role with leadership responsibilities and strategic input"
+    },
+    "qaManager": {
+      "level": "QA Manager",
+      "maxTeams": 3,
+      "recommendedSkills": ["Team Management", "Strategic Planning", "Cross-functional Leadership"],
+      "minExperience": "8+ years",
+      "workloadCapacity": 100,
+      "description": "Management role overseeing QA operations and strategic initiatives"
+    }
+  },
+  "shiftTemplates": {
+    "morning": {
+      "name": "Morning Shift",
+      "startTime": "06:00",
+      "endTime": "14:00",
+      "code": "MS",
+      "description": "Primary business hours covering peak morning traffic",
+      "staffingLevel": "High",
+      "breakSchedule": ["09:00-09:15", "12:00-12:30"]
+    },
+    "afternoon": {
+      "name": "Afternoon Shift", 
+      "startTime": "14:00",
+      "endTime": "22:00",
+      "code": "AS",
+      "description": "Extended business hours and overlap coverage",
+      "staffingLevel": "Medium",
+      "breakSchedule": ["17:00-17:15", "20:00-20:30"]
+    },
+    "night": {
+      "name": "Night Shift",
+      "startTime": "22:00", 
+      "endTime": "06:00",
+      "code": "NS",
+      "description": "Overnight operations and international coverage",
+      "staffingLevel": "Low",
+      "breakSchedule": ["01:00-01:15", "04:00-04:30"]
+    },
+    "flexible": {
+      "name": "Flexible Shift",
+      "startTime": "Variable",
+      "endTime": "Variable",
+      "code": "FS",
+      "description": "Flexible scheduling for management and special projects",
+      "staffingLevel": "Variable",
+      "breakSchedule": ["As needed"]
+    }
+  },
+  "assignmentRules": {
+    "maxTeamsPerQA": 3,
+    "shiftMatchingRequired": false,
+    "skillMatchingPreferred": true,
+    "workloadThresholds": {
+      "low": 30,
+      "medium": 60,
+      "high": 80,
+      "critical": 95
+    },
+    "priorityRules": {
+      "CustomerService": "high",
+      "TechnicalSupport": "high", 
+      "Sales": "medium",
+      "BackOffice": "low",
+      "QualityAssurance": "medium",
+      "Training": "low"
+    },
+    "autoAssignmentCriteria": {
+      "enabled": true,
+      "preferLowerWorkload": true,
+      "preferSkillMatch": true,
+      "preferShiftMatch": true,
+      "preferExperienceLevel": true
+    }
+  },
+  "performanceMetrics": {
+    "qaMetrics": [
+      "Quality Score",
+      "Feedback Rating", 
+      "Process Compliance",
+      "Team Satisfaction",
+      "Training Effectiveness",
+      "Issue Resolution Time"
+    ],
+    "teamMetrics": [
+      "Coverage Percentage",
+      "Performance Score", 
+      "Customer Satisfaction",
+      "SLA Compliance",
+      "Error Rate",
+      "Productivity Index"
+    ],
+    "systemMetrics": [
+      "Overall Coverage",
+      "QA Utilization",
+      "Assignment Efficiency",
+      "Workload Distribution",
+      "Shift Coverage",
+      "Resource Optimization"
+    ]
+  },
+  "reportingTemplates": {
+    "dailyReport": {
+      "name": "Daily Roster Report",
+      "sections": ["Coverage Summary", "QA Utilization", "Shift Assignments", "Alerts"],
+      "frequency": "Daily",
+      "recipients": ["Operations Manager", "QA Manager", "Team Leads"]
+    },
+    "weeklyReport": {
+      "name": "Weekly Performance Report", 
+      "sections": ["Performance Metrics", "Coverage Analysis", "Resource Utilization", "Recommendations"],
+      "frequency": "Weekly",
+      "recipients": ["Senior Management", "HR", "Operations Team"]
+    },
+    "monthlyReport": {
+      "name": "Monthly Strategic Report",
+      "sections": ["Strategic Overview", "Trend Analysis", "Resource Planning", "Process Improvements"],
+      "frequency": "Monthly", 
+      "recipients": ["Executive Team", "Department Heads", "Planning Committee"]
+    }
+  }
+}

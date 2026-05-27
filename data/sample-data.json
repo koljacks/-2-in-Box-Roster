@@ -1,0 +1,204 @@
+{
+  "teams": [
+    ["team_1701234567_abc123def", {
+      "id": "team_1701234567_abc123def",
+      "name": "Customer Support Alpha",
+      "type": "Customer Service",
+      "size": 15,
+      "shift": "morning",
+      "location": "Floor 2 - Zone A",
+      "manager": "Sarah Johnson",
+      "status": "active",
+      "createdAt": "2024-01-15T08:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }],
+    ["team_1701234568_def456ghi", {
+      "id": "team_1701234568_def456ghi",
+      "name": "Technical Support Beta",
+      "type": "Technical Support",
+      "size": 12,
+      "shift": "afternoon",
+      "location": "Floor 3 - Zone B",
+      "manager": "Michael Chen",
+      "status": "active",
+      "createdAt": "2024-01-15T14:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }],
+    ["team_1701234569_ghi789jkl", {
+      "id": "team_1701234569_ghi789jkl",
+      "name": "Sales Outbound Gamma",
+      "type": "Sales",
+      "size": 20,
+      "shift": "morning",
+      "location": "Floor 1 - Zone C",
+      "manager": "Emily Rodriguez",
+      "status": "active",
+      "createdAt": "2024-01-16T09:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }],
+    ["team_1701234570_jkl012mno", {
+      "id": "team_1701234570_jkl012mno",
+      "name": "Back Office Processing",
+      "type": "Back Office",
+      "size": 8,
+      "shift": "night",
+      "location": "Floor 2 - Zone D",
+      "manager": "David Kim",
+      "status": "active",
+      "createdAt": "2024-01-16T22:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }],
+    ["team_1701234571_mno345pqr", {
+      "id": "team_1701234571_mno345pqr",
+      "name": "Customer Support Bravo",
+      "type": "Customer Service",
+      "size": 18,
+      "shift": "afternoon",
+      "location": "Floor 2 - Zone A",
+      "manager": "Lisa Thompson",
+      "status": "active",
+      "createdAt": "2024-01-17T14:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }],
+    ["team_1701234572_pqr678stu", {
+      "id": "team_1701234572_pqr678stu",
+      "name": "Technical Support Charlie",
+      "type": "Technical Support",
+      "size": 10,
+      "shift": "night",
+      "location": "Floor 3 - Zone B",
+      "manager": "James Wilson",
+      "status": "active",
+      "createdAt": "2024-01-17T22:00:00.000Z",
+      "assignedQA": null,
+      "coverage": {
+        "required": 100,
+        "current": 0
+      }
+    }]
+  ],
+  "qaPersonnel": [
+    ["qa_1701234567_xyz123abc", {
+      "id": "qa_1701234567_xyz123abc",
+      "name": "Alice Wilson",
+      "level": "Senior QA",
+      "shift": "morning",
+      "email": "alice.wilson@company.com",
+      "phone": "+1-555-0101",
+      "skills": ["Customer Service", "Training", "Process Improvement"],
+      "maxTeams": 3,
+      "currentTeams": [],
+      "status": "available",
+      "workload": {
+        "current": 0,
+        "maximum": 100
+      },
+      "performance": {
+        "rating": 4.8,
+        "feedback": ["Excellent attention to detail", "Great team collaboration"]
+      }
+    }],
+    ["qa_1701234568_abc456def", {
+      "id": "qa_1701234568_abc456def", 
+      "name": "Bob Chen",
+      "level": "Lead QA",
+      "shift": "afternoon",
+      "email": "bob.chen@company.com",
+      "phone": "+1-555-0102",
+      "skills": ["Technical Support", "Quality Assurance", "Data Analysis"],
+      "maxTeams": 3,
+      "currentTeams": [],
+      "status": "available",
+      "workload": {
+        "current": 0,
+        "maximum": 100
+      },
+      "performance": {
+        "rating": 4.9,
+        "feedback": ["Outstanding technical knowledge", "Mentors junior staff effectively"]
+      }
+    }],
+    ["qa_1701234569_def789ghi", {
+      "id": "qa_1701234569_def789ghi",
+      "name": "Carol Martinez",
+      "level": "Senior QA",
+      "shift": "night",
+      "email": "carol.martinez@company.com",
+      "phone": "+1-555-0103",
+      "skills": ["Back Office", "Process Auditing", "Compliance"],
+      "maxTeams": 2,
+      "currentTeams": [],
+      "status": "available",
+      "workload": {
+        "current": 0,
+        "maximum": 100
+      },
+      "performance": {
+        "rating": 4.7,
+        "feedback": ["Strong analytical skills", "Excellent documentation"]
+      }
+    }],
+    ["qa_1701234570_ghi012jkl", {
+      "id": "qa_1701234570_ghi012jkl",
+      "name": "Daniel Park",
+      "level": "QA Manager",
+      "shift": "flexible",
+      "email": "daniel.park@company.com", 
+      "phone": "+1-555-0104",
+      "skills": ["Sales", "Customer Service", "Team Leadership", "Performance Management"],
+      "maxTeams": 3,
+      "currentTeams": [],
+      "status": "available",
+      "workload": {
+        "current": 0,
+        "maximum": 100
+      },
+      "performance": {
+        "rating": 4.9,
+        "feedback": ["Exceptional leadership", "Strategic thinking", "Cross-functional expertise"]
+      }
+    }],
+    ["qa_1701234571_jkl345mno", {
+      "id": "qa_1701234571_jkl345mno",
+      "name": "Emma Foster",
+      "level": "Junior QA",
+      "shift": "morning",
+      "email": "emma.foster@company.com",
+      "phone": "+1-555-0105",
+      "skills": ["Customer Service", "Basic Quality Assurance"],
+      "maxTeams": 2,
+      "currentTeams": [],
+      "status": "available",
+      "workload": {
+        "current": 0,
+        "maximum": 100
+      },
+      "performance": {
+        "rating": 4.3,
+        "feedback": ["Eager to learn", "Good attention to detail", "Needs more experience"]
+      }
+    }]
+  ],
+  "assignments": [],
+  "exportDate": "2024-01-20T10:00:00.000Z"
+}
