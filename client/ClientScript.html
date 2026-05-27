@@ -1,0 +1,956 @@
+<script>
+/**
+ * 2-in-Box Roster System - Client JavaScript
+ * Handles UI interactions and Google Apps Script communication
+ */
+
+// Global variables
+let teamsData = [];
+let qaData = [];
+let assignmentsData = [];
+let currentEditId = null;
+let currentEditType = null;
+
+// Application initialization
+document.addEventListener('DOMContentLoaded', function() {
+  initializeApp();
+});
+
+/**
+ * Initialize the application
+ */
+function initializeApp() {
+  setupEventListeners();
+  loadDashboardData();
+  hideLoadingOverlay();
+}
+
+/**
+ * Setup event listeners
+ */
+function setupEventListeners() {
+  // Team form
+  document.getElementById('teamForm').addEventListener('submit', handleTeamSubmission);
+  
+  // QA form  
+  document.getElementById('qaForm').addEventListener('submit', handleQASubmission);
+  
+  // Assignment form
+  document.getElementById('assignmentForm').addEventListener('submit', handleAssignmentSubmission);
+  
+  // Modal close on outside click
+  window.addEventListener('click', function(event) {
+    if (event.target.classList.contains('modal')) {
+      closeModal(event.target.id);
+    }
+  });
+  
+  // Assignment form changes
+  document.getElementById('assignQA').addEventListener('change', updateAssignmentPreview);
+  document.getElementById('assignTeam').addEventListener('change', updateAssignmentPreview);
+}
+
+// ==================== TAB NAVIGATION ====================
+
+/**
+ * Show specific tab
+ */
+function showTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  
+  // Remove active class from all buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  // Show selected tab
+  document.getElementById(`${tabName}-tab`).classList.add('active');
+  
+  // Add active class to clicked button
+  event.target.classList.add('active');
+  
+  // Load tab-specific data
+  loadTabData(tabName);
+}
+
+/**
+ * Load data for specific tab
+ */
+function loadTabData(tabName) {
+  switch(tabName) {
+    case 'teams':
+      loadTeamsData();
+      break;
+    case 'qa-personnel':
+      loadQAData();
+      break;
+    case 'assignments':
+      loadAssignmentsData();
+      break;
+    case 'reports':
+      loadReportsData();
+      break;
+  }
+}
+
+// ==================== DATA LOADING ====================
+
+/**
+ * Load dashboard data
+ */
+function loadDashboardData() {
+  showLoadingOverlay();
+  
+  google.script.run
+    .withSuccessHandler(updateDashboard)
+    .withFailureHandler(handleError)
+    .getDashboardData();
+}
+
+/**
+ * Load teams data
+ */
+function loadTeamsData() {
+  const grid = document.getElementById('teamsGrid');
+  grid.innerHTML = '<p class="loading-text">Loading teams...</p>';
+  
+  google.script.run
+    .withSuccessHandler(renderTeams)
+    .withFailureHandler(handleError)
+    .getTeams();
+}
+
+/**
+ * Load QA personnel data
+ */
+function loadQAData() {
+  const grid = document.getElementById('qaGrid');
+  grid.innerHTML = '<p class="loading-text">Loading QA personnel...</p>';
+  
+  google.script.run
+    .withSuccessHandler(renderQAPersonnel)
+    .withFailureHandler(handleError)
+    .getQAPersonnel();
+}
+
+/**
+ * Load assignments data
+ */
+function loadAssignmentsData() {
+  const tbody = document.getElementById('assignmentsTableBody');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading-text">Loading assignments...</td></tr>';
+  
+  google.script.run
+    .withSuccessHandler(renderAssignments)
+    .withFailureHandler(handleError)
+    .getActiveAssignments();
+}
+
+/**
+ * Load reports data
+ */
+function loadReportsData() {
+  // Reports use the same dashboard data
+  loadDashboardData();
+}
+
+// ==================== DASHBOARD UPDATES ====================
+
+/**
+ * Update dashboard with data
+ */
+function updateDashboard(response) {
+  if (!response.success) {
+    handleError(response.error);
+    return;
+  }
+  
+  const data = response.data;
+  
+  // Update stats
+  document.getElementById('totalTeams').textContent = data.stats.totalTeams;
+  document.getElementById('coveredTeams').textContent = data.stats.coveredTeams;
+  document.getElementById('uncoveredTeams').textContent = data.stats.uncoveredTeams;
+  document.getElementById('coveragePercent').textContent = data.stats.coveragePercentage + '%';
+  
+  document.getElementById('totalQAs').textContent = data.stats.totalQAs;
+  document.getElementById('availableQAs').textContent = data.stats.availableQAs;
+  document.getElementById('maxCapacityQAs').textContent = data.stats.maxCapacityQAs;
+  
+  // Update coverage indicator color
+  updateCoverageIndicator(parseFloat(data.stats.coveragePercentage));
+  
+  // Update assignments
+  renderCurrentAssignments(data.assignments);
+  
+  // Update alerts
+  renderAlerts(data.alerts);
+  
+  // Update reports if on reports tab
+  if (document.getElementById('reports-tab').classList.contains('active')) {
+    updateReports(data);
+  }
+  
+  hideLoadingOverlay();
+}
+
+/**
+ * Update coverage indicator styling
+ */
+function updateCoverageIndicator(percentage) {
+  const indicator = document.getElementById('coveragePercent');
+  indicator.className = '';
+  
+  if (percentage >= 90) {
+    indicator.classList.add('text-success');
+  } else if (percentage >= 70) {
+    indicator.classList.add('text-warning');
+  } else {
+    indicator.classList.add('text-error');
+  }
+}
+
+/**
+ * Render current assignments
+ */
+function renderCurrentAssignments(assignments) {
+  const container = document.getElementById('currentAssignments');
+  
+  if (!assignments || assignments.length === 0) {
+    container.innerHTML = '<p class="text-muted">No active assignments</p>';
+    return;
+  }
+  
+  container.innerHTML = assignments.map(assignment => `
+    <div class="assignment-item">
+      <div class="assignment-info">
+        <span class="qa-name">${assignment.qaName || assignment.qaId}</span>
+        <i class="fas fa-arrow-right"></i>
+        <span class="team-name">${assignment.teamName || assignment.teamId}</span>
+      </div>
+      <div class="assignment-details">
+        <span class="shift-info">${capitalizeFirst(assignment.shift)}</span>
+        <span class="workload-info">${assignment.workload}%</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/**
+ * Render alerts
+ */
+function renderAlerts(alerts) {
+  const container = document.getElementById('alertsList');
+  
+  let alertsHtml = '';
+  
+  if (alerts.uncoveredTeams && alerts.uncoveredTeams.length > 0) {
+    alerts.uncoveredTeams.forEach(team => {
+      alertsHtml += `
+        <div class="alert alert-warning">
+          <span><i class="fas fa-exclamation-triangle"></i> Team "${team.name}" has no QA coverage</span>
+          <button class="btn btn-sm btn-primary" onclick="quickAssign('${team.id}')">Quick Assign</button>
+        </div>
+      `;
+    });
+  }
+  
+  if (alerts.overloadedQAs && alerts.overloadedQAs.length > 0) {
+    alerts.overloadedQAs.forEach(qa => {
+      alertsHtml += `
+        <div class="alert alert-danger">
+          <span><i class="fas fa-exclamation-circle"></i> QA "${qa.name}" is overloaded (${qa.currentWorkload}%)</span>
+        </div>
+      `;
+    });
+  }
+  
+  if (alertsHtml === '') {
+    alertsHtml = '<div class="no-alerts"><i class="fas fa-check-circle"></i> All good! No alerts.</div>';
+  }
+  
+  container.innerHTML = alertsHtml;
+}
+
+// ==================== RENDERING FUNCTIONS ====================
+
+/**
+ * Render teams
+ */
+function renderTeams(response) {
+  if (!response.success) {
+    handleError(response.error);
+    return;
+  }
+  
+  teamsData = response.data;
+  const grid = document.getElementById('teamsGrid');
+  
+  if (teamsData.length === 0) {
+    grid.innerHTML = '<p class="text-muted text-center">No teams found. Click "Add Team" to get started.</p>';
+    return;
+  }
+  
+  grid.innerHTML = teamsData.map(team => `
+    <div class="team-card">
+      <div class="card-header">
+        <h3>${team.name}</h3>
+        <div class="card-actions">
+          <button class="btn-icon" onclick="editTeam('${team.id}')" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon btn-danger" onclick="deleteTeam('${team.id}')" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="team-info">
+          <div class="info-item">
+            <span class="label">Type:</span>
+            <span class="value">${team.type}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Size:</span>
+            <span class="value">${team.size} members</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Shift:</span>
+            <span class="value">${capitalizeFirst(team.shift)}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Manager:</span>
+            <span class="value">${team.manager || 'Not assigned'}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Location:</span>
+            <span class="value">${team.location || 'Not specified'}</span>
+          </div>
+        </div>
+        <div class="assignment-status ${team.assignedQA ? 'assigned' : 'unassigned'}">
+          ${team.assignedQA 
+            ? `<i class="fas fa-user-check"></i> QA Assigned`
+            : '<i class="fas fa-user-times"></i> No QA assigned'
+          }
+        </div>
+        <div class="coverage-bar">
+          <div class="coverage-fill" style="width: ${team.coverage || 0}%"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/**
+ * Render QA personnel
+ */
+function renderQAPersonnel(response) {
+  if (!response.success) {
+    handleError(response.error);
+    return;
+  }
+  
+  qaData = response.data;
+  const grid = document.getElementById('qaGrid');
+  
+  if (qaData.length === 0) {
+    grid.innerHTML = '<p class="text-muted text-center">No QA personnel found. Click "Add QA" to get started.</p>';
+    return;
+  }
+  
+  grid.innerHTML = qaData.map(qa => `
+    <div class="qa-card">
+      <div class="card-header">
+        <h3>${qa.name}</h3>
+        <div class="card-actions">
+          <button class="btn-icon" onclick="editQA('${qa.id}')" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon btn-danger" onclick="deleteQA('${qa.id}')" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="qa-info">
+          <div class="info-item">
+            <span class="label">Level:</span>
+            <span class="value">${qa.level}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Shift:</span>
+            <span class="value">${capitalizeFirst(qa.shift)}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Email:</span>
+            <span class="value">${qa.email || 'Not provided'}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Max Teams:</span>
+            <span class="value">${qa.maxTeams}</span>
+          </div>
+        </div>
+        <div class="workload-section">
+          <div class="workload-header">
+            <span>Workload: ${qa.currentWorkload || 0}%</span>
+            <span class="team-count">${(qa.currentTeams || []).length}/${qa.maxTeams} teams</span>
+          </div>
+          <div class="workload-bar">
+            <div class="workload-fill" style="width: ${qa.currentWorkload || 0}%"></div>
+          </div>
+        </div>
+        <div class="skills-section">
+          <div class="skills-label">Skills:</div>
+          <div class="skills-list">
+            ${qa.skills && qa.skills.length > 0 
+              ? qa.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')
+              : '<span class="text-muted">No skills specified</span>'
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/**
+ * Render assignments table
+ */
+function renderAssignments(response) {
+  if (!response.success) {
+    handleError(response.error);
+    return;
+  }
+  
+  assignmentsData = response.data;
+  const tbody = document.getElementById('assignmentsTableBody');
+  
+  if (assignmentsData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center">No assignments found</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = assignmentsData.map(assignment => `
+    <tr>
+      <td>${assignment.qaName || assignment.qaId}</td>
+      <td>${assignment.teamName || assignment.teamId}</td>
+      <td>
+        <span class="shift-badge">${capitalizeFirst(assignment.shift)}</span>
+      </td>
+      <td>
+        <div class="workload-display">
+          <span>${assignment.workload}%</span>
+          <div class="workload-bar">
+            <div class="workload-fill" style="width: ${assignment.workload}%"></div>
+          </div>
+        </div>
+      </td>
+      <td>${formatDate(assignment.assignedDate)}</td>
+      <td>
+        <button class="btn btn-sm btn-danger" onclick="removeAssignment('${assignment.qaId}', '${assignment.teamId}')" title="Remove Assignment">
+          <i class="fas fa-unlink"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ==================== MODAL MANAGEMENT ====================
+
+/**
+ * Open modal
+ */
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  modal.style.display = 'flex';
+  
+  // Reset forms and load data for specific modals
+  if (modalId === 'assignmentModal') {
+    loadAssignmentSelectors();
+  }
+  
+  // Reset edit state if not editing
+  if (modalId === 'teamModal' && !currentEditId) {
+    resetTeamForm();
+  }
+  if (modalId === 'qaModal' && !currentEditId) {
+    resetQAForm();
+  }
+}
+
+/**
+ * Close modal
+ */
+function closeModal(modalId) {
+  document.getElementById(modalId).style.display = 'none';
+  currentEditId = null;
+  currentEditType = null;
+}
+
+// ==================== FORM HANDLERS ====================
+
+/**
+ * Handle team form submission
+ */
+function handleTeamSubmission(event) {
+  event.preventDefault();
+  
+  const formData = new FormData(event.target);
+  const teamData = Object.fromEntries(formData.entries());
+  teamData.size = parseInt(teamData.size);
+  
+  showLoadingOverlay();
+  
+  if (currentEditId) {
+    // Update existing team
+    google.script.run
+      .withSuccessHandler(onTeamSaved)
+      .withFailureHandler(handleError)
+      .updateTeam(currentEditId, teamData);
+  } else {
+    // Create new team
+    google.script.run
+      .withSuccessHandler(onTeamSaved)
+      .withFailureHandler(handleError)
+      .addTeam(teamData);
+  }
+}
+
+/**
+ * Handle QA form submission
+ */
+function handleQASubmission(event) {
+  event.preventDefault();
+  
+  const formData = new FormData(event.target);
+  const qaData = Object.fromEntries(formData.entries());
+  qaData.maxTeams = parseInt(qaData.maxTeams);
+  if (qaData.skills) {
+    qaData.skills = qaData.skills.split(',').map(s => s.trim()).filter(s => s);
+  }
+  
+  showLoadingOverlay();
+  
+  if (currentEditId) {
+    // Update existing QA
+    google.script.run
+      .withSuccessHandler(onQASaved)
+      .withFailureHandler(handleError)
+      .updateQA(currentEditId, qaData);
+  } else {
+    // Create new QA
+    google.script.run
+      .withSuccessHandler(onQASaved)
+      .withFailureHandler(handleError)
+      .addQA(qaData);
+  }
+}
+
+/**
+ * Handle assignment form submission
+ */
+function handleAssignmentSubmission(event) {
+  event.preventDefault();
+  
+  const formData = new FormData(event.target);
+  const qaId = formData.get('qaId');
+  const teamId = formData.get('teamId');
+  
+  if (!qaId || !teamId) {
+    showNotification('Please select both QA and Team', 'error');
+    return;
+  }
+  
+  showLoadingOverlay();
+  
+  google.script.run
+    .withSuccessHandler(onAssignmentCreated)
+    .withFailureHandler(handleError)
+    .createAssignment(qaId, teamId);
+}
+
+// ==================== SUCCESS HANDLERS ====================
+
+function onTeamSaved(response) {
+  if (response.success) {
+    showNotification(currentEditId ? 'Team updated successfully' : 'Team created successfully', 'success');
+    closeModal('teamModal');
+    loadTeamsData();
+    loadDashboardData();
+  } else {
+    handleError(response.error);
+  }
+  hideLoadingOverlay();
+}
+
+function onQASaved(response) {
+  if (response.success) {
+    showNotification(currentEditId ? 'QA updated successfully' : 'QA created successfully', 'success');
+    closeModal('qaModal');
+    loadQAData();
+    loadDashboardData();
+  } else {
+    handleError(response.error);
+  }
+  hideLoadingOverlay();
+}
+
+function onAssignmentCreated(response) {
+  if (response.success) {
+    showNotification('Assignment created successfully', 'success');
+    closeModal('assignmentModal');
+    loadAssignmentsData();
+    loadDashboardData();
+  } else {
+    handleError(response.error);
+  }
+  hideLoadingOverlay();
+}
+
+// ==================== CRUD OPERATIONS ====================
+
+/**
+ * Edit team
+ */
+function editTeam(teamId) {
+  const team = teamsData.find(t => t.id === teamId);
+  if (!team) return;
+  
+  currentEditId = teamId;
+  currentEditType = 'team';
+  
+  // Populate form
+  document.getElementById('teamId').value = team.id;
+  document.getElementById('teamName').value = team.name;
+  document.getElementById('teamType').value = team.type;
+  document.getElementById('teamSize').value = team.size;
+  document.getElementById('teamShift').value = team.shift;
+  document.getElementById('teamManager').value = team.manager || '';
+  document.getElementById('teamLocation').value = team.location || '';
+  
+  // Update modal title and button
+  document.getElementById('teamModalTitle').textContent = 'Edit Team';
+  document.getElementById('teamSubmitBtn').textContent = 'Update Team';
+  
+  openModal('teamModal');
+}
+
+/**
+ * Delete team
+ */
+function deleteTeam(teamId) {
+  const team = teamsData.find(t => t.id === teamId);
+  if (!team) return;
+  
+  if (confirm(`Are you sure you want to delete team "${team.name}"?`)) {
+    showLoadingOverlay();
+    
+    google.script.run
+      .withSuccessHandler(response => {
+        if (response.success) {
+          showNotification('Team deleted successfully', 'success');
+          loadTeamsData();
+          loadDashboardData();
+        } else {
+          handleError(response.error);
+        }
+        hideLoadingOverlay();
+      })
+      .withFailureHandler(handleError)
+      .deleteTeam(teamId);
+  }
+}
+
+/**
+ * Edit QA
+ */
+function editQA(qaId) {
+  const qa = qaData.find(q => q.id === qaId);
+  if (!qa) return;
+  
+  currentEditId = qaId;
+  currentEditType = 'qa';
+  
+  // Populate form
+  document.getElementById('qaId').value = qa.id;
+  document.getElementById('qaName').value = qa.name;
+  document.getElementById('qaLevel').value = qa.level;
+  document.getElementById('qaShift').value = qa.shift;
+  document.getElementById('qaEmail').value = qa.email || '';
+  document.getElementById('qaMaxTeams').value = qa.maxTeams;
+  document.getElementById('qaSkills').value = Array.isArray(qa.skills) ? qa.skills.join(', ') : qa.skills || '';
+  
+  // Update modal title and button
+  document.getElementById('qaModalTitle').textContent = 'Edit QA Personnel';
+  document.getElementById('qaSubmitBtn').textContent = 'Update QA';
+  
+  openModal('qaModal');
+}
+
+/**
+ * Delete QA
+ */
+function deleteQA(qaId) {
+  const qa = qaData.find(q => q.id === qaId);
+  if (!qa) return;
+  
+  if (confirm(`Are you sure you want to delete QA "${qa.name}"?`)) {
+    showLoadingOverlay();
+    
+    google.script.run
+      .withSuccessHandler(response => {
+        if (response.success) {
+          showNotification('QA deleted successfully', 'success');
+          loadQAData();
+          loadDashboardData();
+        } else {
+          handleError(response.error);
+        }
+        hideLoadingOverlay();
+      })
+      .withFailureHandler(handleError)
+      .deleteQA(qaId);
+  }
+}
+
+/**
+ * Remove assignment
+ */
+function removeAssignment(qaId, teamId) {
+  if (confirm('Are you sure you want to remove this assignment?')) {
+    showLoadingOverlay();
+    
+    google.script.run
+      .withSuccessHandler(response => {
+        if (response.success) {
+          showNotification('Assignment removed successfully', 'success');
+          loadAssignmentsData();
+          loadDashboardData();
+        } else {
+          handleError(response.error);
+        }
+        hideLoadingOverlay();
+      })
+      .withFailureHandler(handleError)
+      .removeAssignment(qaId, teamId);
+  }
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+
+/**
+ * Refresh all data
+ */
+function refreshData() {
+  showLoadingOverlay();
+  loadDashboardData();
+  
+  // Reload current tab data
+  const activeTab = document.querySelector('.tab-content.active');
+  if (activeTab) {
+    const tabName = activeTab.id.replace('-tab', '');
+    setTimeout(() => loadTabData(tabName), 1000);
+  }
+}
+
+/**
+ * Open Google Spreadsheet
+ */
+function openSpreadsheet() {
+  google.script.run
+    .withSuccessHandler(url => {
+      if (url) {
+        window.open(url, '_blank');
+      }
+    })
+    .withFailureHandler(() => {
+      showNotification('Could not open spreadsheet', 'error');
+    })
+    .getSpreadsheetUrl();
+}
+
+/**
+ * Show/hide loading overlay
+ */
+function showLoadingOverlay() {
+  document.getElementById('loadingOverlay').style.display = 'flex';
+}
+
+function hideLoadingOverlay() {
+  document.getElementById('loadingOverlay').style.display = 'none';
+}
+
+/**
+ * Show notification
+ */
+function showNotification(message, type = 'info') {
+  const container = document.getElementById('notificationContainer');
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  notification.innerHTML = `
+    <span>${message}</span>
+    <button onclick="this.parentElement.remove()">&times;</button>
+  `;
+  
+  container.appendChild(notification);
+  
+  // Auto-remove after 5 seconds
+  setTimeout(() => {
+    if (notification.parentElement) {
+      notification.remove();
+    }
+  }, 5000);
+}
+
+/**
+ * Handle errors
+ */
+function handleError(error) {
+  console.error('Error:', error);
+  showNotification(error || 'An unexpected error occurred', 'error');
+  hideLoadingOverlay();
+}
+
+/**
+ * Reset forms
+ */
+function resetTeamForm() {
+  document.getElementById('teamForm').reset();
+  document.getElementById('teamModalTitle').textContent = 'Add Team';
+  document.getElementById('teamSubmitBtn').textContent = 'Save Team';
+}
+
+function resetQAForm() {
+  document.getElementById('qaForm').reset();
+  document.getElementById('qaModalTitle').textContent = 'Add QA Personnel';
+  document.getElementById('qaSubmitBtn').textContent = 'Save QA';
+}
+
+/**
+ * Load assignment selectors
+ */
+function loadAssignmentSelectors() {
+  // Load available QAs and teams for assignment
+  google.script.run
+    .withSuccessHandler(updateAssignmentSelectors)
+    .withFailureHandler(handleError)
+    .getQAPersonnel();
+    
+  google.script.run
+    .withSuccessHandler(updateTeamSelectors)
+    .withFailureHandler(handleError)
+    .getTeams();
+}
+
+function updateAssignmentSelectors(response) {
+  if (!response.success) return;
+  
+  const qaSelect = document.getElementById('assignQA');
+  qaSelect.innerHTML = '<option value="">Select QA Personnel</option>';
+  
+  response.data.forEach(qa => {
+    if (qa.status === 'available' && (qa.currentTeams || []).length < (qa.maxTeams || 3)) {
+      const option = document.createElement('option');
+      option.value = qa.id;
+      option.textContent = `${qa.name} (${qa.level}) - ${(qa.currentTeams || []).length}/${qa.maxTeams} teams`;
+      qaSelect.appendChild(option);
+    }
+  });
+}
+
+function updateTeamSelectors(response) {
+  if (!response.success) return;
+  
+  const teamSelect = document.getElementById('assignTeam');
+  teamSelect.innerHTML = '<option value="">Select Team</option>';
+  
+  response.data.forEach(team => {
+    if (!team.assignedQA && team.status === 'active') {
+      const option = document.createElement('option');
+      option.value = team.id;
+      option.textContent = `${team.name} (${team.shift} shift)`;
+      teamSelect.appendChild(option);
+    }
+  });
+}
+
+/**
+ * Update assignment preview
+ */
+function updateAssignmentPreview() {
+  const qaId = document.getElementById('assignQA').value;
+  const teamId = document.getElementById('assignTeam').value;
+  const infoDiv = document.getElementById('assignmentInfo');
+  
+  if (qaId && teamId) {
+    // Show assignment preview
+    infoDiv.style.display = 'block';
+    document.getElementById('assignmentDetails').innerHTML = `
+      <p><strong>Creating assignment...</strong></p>
+      <p>This will assign the selected QA to the selected team.</p>
+    `;
+  } else {
+    infoDiv.style.display = 'none';
+  }
+}
+
+/**
+ * Quick assign functionality
+ */
+function quickAssign(teamId) {
+  openModal('assignmentModal');
+  document.getElementById('assignTeam').value = teamId;
+  updateAssignmentPreview();
+}
+
+/**
+ * Update reports
+ */
+function updateReports(data) {
+  // Coverage report
+  document.getElementById('coverageReport').innerHTML = `
+    <div class="report-stats">
+      <div class="stat-item">
+        <span class="stat-number">${data.stats.totalTeams}</span>
+        <span class="stat-label">Total Teams</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">${data.stats.coveredTeams}</span>
+        <span class="stat-label">Covered</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">${data.stats.coveragePercentage}%</span>
+        <span class="stat-label">Coverage Rate</span>
+      </div>
+    </div>
+  `;
+  
+  // Utilization report
+  document.getElementById('utilizationReport').innerHTML = `
+    <p class="text-center">View detailed utilization charts in the <button class="btn btn-sm btn-primary" onclick="openSpreadsheet()">Google Spreadsheet</button></p>
+  `;
+}
+
+/**
+ * Refresh reports
+ */
+function refreshReports() {
+  loadDashboardData();
+}
+
+/**
+ * Utility functions
+ */
+function capitalizeFirst(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function formatDate(dateString) {
+  if (!dateString) return '';
+  return new Date(dateString).toLocaleDateString();
+}
+</script>

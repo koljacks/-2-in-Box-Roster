@@ -54,26 +54,40 @@ A comprehensive, web-based roster management system specifically designed for Bu
 - **Memory**: 2GB+ RAM for large datasets (50+ teams)
 - **Server**: Optional HTTP server for team collaboration
 
-## 📁 File Structure
+## 📁 **Complete Project Structure**
 
 ```
 2-in-Box-Roster/
-├── index.html              # Main application interface
-├── README.md               # This file
+├── index.html              # 🌐 Web Version - Main interface
+├── README.md               # This documentation
+│
+├── 🌐 WEB VERSION FILES
 ├── css/
-│   └── styles.css          # Complete UI styling
+│   └── styles.css          # Web app styling
 ├── js/
 │   ├── data.js            # Core data models & algorithms
 │   ├── roster.js          # Roster management logic
 │   ├── app.js             # UI interactions & rendering
 │   └── config-loader.js   # Configuration management
+│
+├── ☁️ GOOGLE APPS SCRIPT VERSION
+├── server/
+│   ├── Code.gs            # 📜 Main GAS server code
+│   └── SheetsSetup.gs     # 📊 Google Sheets configuration
+├── client/
+│   ├── Index.html         # 🎨 GAS web interface
+│   ├── Styles.html        # 💅 Material Design styling  
+│   └── ClientScript.html  # ⚡ Client-side JavaScript
+│
+├── 🔧 SHARED CONFIGURATION
 ├── config/
 │   └── settings.json      # System configuration
 ├── data/
 │   ├── sample-data.json   # Realistic BPO sample data
 │   └── templates.json     # Team & QA templates
 └── docs/
-    ├── installation.md    # Detailed setup guide
+    ├── installation.md    # 🌐 Web version setup guide
+    ├── deployment.md      # ☁️ Google Apps Script guide
     ├── usage.md           # Complete user manual
     └── technical-guide.md # Developer documentation
 ```
@@ -103,48 +117,28 @@ Edit `config/settings.json` to customize:
 - Adjust QA personnel profiles and skills
 - Set realistic shift patterns for your operation
 
-## 📁 **Project Versions & File Structure**
+### Google Apps Script Customization
+- **Business Rules**: Modify settings in the auto-generated Settings sheet
+- **Advanced Formulas**: Customize Google Sheets calculations
+- **Reporting**: Create pivot tables and charts for deeper insights
+- **Integration**: Connect with other Google Workspace tools
 
-### 🌐 **Web Version** (main branch)
-Complete standalone web application:
-```
-├── index.html              # Main web interface
-├── css/styles.css          # Professional styling  
-├── js/                     # Complete application logic
-├── config/settings.json    # System configuration
-├── data/                   # Sample data & templates
-└── docs/                   # Comprehensive documentation
-```
+## 📖 **Documentation & Guides**
 
-### ☁️ **Google Apps Script Version** (gas-version branch)
-Google Workspace integrated version:
-```
-├── server/
-│   ├── Code.gs             # Main server-side logic
-│   └── SheetsSetup.gs      # Google Sheets configuration
-├── client/
-│   ├── Index.html          # Web app interface
-│   ├── Styles.html         # Material Design styling
-│   └── ClientScript.html   # Client-side JavaScript
-└── docs/
-    └── deployment.md       # GAS deployment guide
-```
+### 🌐 **Web Version Documentation**
+- **[📥 Installation Guide](docs/installation.md)** - Complete setup for web version
+- **[👤 User Manual](docs/usage.md)** - Comprehensive feature guide  
+- **[🔧 Technical Guide](docs/technical-guide.md)** - Developer documentation
 
-### 🔄 **Switch Between Versions**
-- **Web Version**: `git checkout main`
-- **Google Apps Script**: `git checkout gas-version`
+### ☁️ **Google Apps Script Documentation** 
+- **[🚀 Deployment Guide](docs/deployment.md)** - Step-by-step GAS setup
+- **[👤 User Manual](docs/usage.md)** - Same features, cloud-powered
+- **[📊 Sheets Integration](docs/deployment.md#google-sheets-integration)** - Advanced reporting setup
 
-## 📖 Documentation
-
-### User Documentation
-- **[Installation Guide](docs/installation.md)** - Complete setup instructions for all environments
-- **[User Manual](docs/usage.md)** - Comprehensive guide to all features and workflows
-- **[Best Practices](docs/usage.md#best-practices)** - Optimization strategies and recommendations
-
-### Technical Documentation
-- **[Technical Guide](docs/technical-guide.md)** - Architecture, APIs, and development information
-- **[Data Models](docs/technical-guide.md#data-models)** - Entity structures and relationships
-- **[Algorithms](docs/technical-guide.md#algorithms)** - Assignment logic and calculations
+### 💡 **Getting Started Guides**
+- **[⚡ Quick Start](docs/usage.md#getting-started)** - 5-minute setup walkthrough
+- **[🎯 Best Practices](docs/usage.md#best-practices)** - Optimization strategies  
+- **[🆘 Troubleshooting](docs/installation.md#troubleshooting)** - Common issues and solutions
 
 ## 🎯 Use Cases & Scenarios
 
@@ -180,28 +174,52 @@ Google Workspace integrated version:
 - **Template System**: Reusable team and QA configurations
 - **Audit Trail**: Track changes and assignment history
 
-## 🛠️ Installation Options
+## 🚀 **Deployment Options**
 
-### Option 1: Local Installation (Recommended for individuals)
+### 🌐 **Option 1: Web Version** (Immediate Use)
+**Perfect for individual use or small teams**
+
 ```bash
-# Download and extract files
-# Open index.html in browser
-# No additional setup required
+# 1. Download files
+git clone https://github.com/koljacks/-2-in-Box-Roster.git
+cd -2-in-Box-Roster
+
+# 2. Open in browser
+open index.html
+# OR double-click index.html
+
+# 3. Start using immediately!
 ```
 
-### Option 2: Web Server Installation (Recommended for teams)
+**Features:**
+- ✅ No setup required - works immediately
+- ✅ Offline capable - no internet needed after loading
+- ✅ Privacy-focused - all data stays local
+- ✅ Zero cost - no subscriptions or server costs
+
+### ☁️ **Option 2: Google Apps Script** (Enterprise Ready)
+**Perfect for team collaboration and Google Workspace integration**
+
 ```bash
-# Upload files to web server
-# Configure HTTPS (optional but recommended)
-# Share URL with team members
+# 1. Get the GAS files
+git clone https://github.com/koljacks/-2-in-Box-Roster.git
+cd -2-in-Box-Roster
+
+# 2. Deploy to Google Apps Script
+# Copy server/Code.gs → New Apps Script project
+# Copy server/SheetsSetup.gs → Add as script file
+# Copy client/*.html → Add as HTML files
+
+# 3. Deploy as web app
+# Follow docs/deployment.md for detailed instructions
 ```
 
-### Option 3: Intranet Deployment (Enterprise)
-```bash
-# Deploy to company intranet server
-# Configure access controls
-# Integrate with existing systems
-```
+**Features:**
+- ✅ Real-time collaboration - multiple users simultaneously
+- ✅ Cloud storage - Google Sheets integration  
+- ✅ Enterprise security - Google Workspace authentication
+- ✅ Automatic backups - version history included
+- ✅ Advanced reporting - Google Sheets formulas and charts
 
 ## 🔒 Security & Privacy
 
@@ -265,10 +283,26 @@ Google Workspace integrated version:
 ## 🏆 Why Choose 2-in-Box Roster System?
 
 ✅ **Purpose-Built for BPO**: Designed specifically for business process outsourcing operations  
+✅ **Dual Deployment Options**: Choose web version OR Google Apps Script based on your needs  
 ✅ **Zero Infrastructure**: No servers, databases, or complex setup required  
 ✅ **Immediate Value**: Start optimizing your QA assignments in minutes  
 ✅ **Comprehensive Solution**: Handles the complete roster management lifecycle  
 ✅ **Cost-Effective**: Free to use with no licensing fees or subscriptions  
 ✅ **Scalable**: Grows with your business from small teams to large operations  
+✅ **Enterprise Ready**: Google Workspace integration for team collaboration  
 
-**Transform your BPO quality management today** - Download and start using the 2-in-Box Roster System immediately!
+### 🎯 **Choose Your Version**
+
+| Feature | 🌐 Web Version | ☁️ Google Apps Script |
+|---------|---------------|----------------------|
+| **Setup Time** | 2 minutes | 10 minutes |
+| **Best For** | Individual use | Team collaboration |
+| **Storage** | Local browser | Google Sheets |
+| **Collaboration** | Single user | Multi-user real-time |
+| **Backup** | Manual export | Automatic cloud |
+| **Reporting** | Basic charts | Advanced Sheets analytics |
+| **Cost** | Free | Free (with Google account) |
+| **Internet Required** | No (after loading) | Yes |
+| **Security** | Local data | Google enterprise security |
+
+**Transform your BPO quality management today** - Choose your preferred deployment option and start using the 2-in-Box Roster System immediately!
