@@ -103,6 +103,37 @@ Edit `config/settings.json` to customize:
 - Adjust QA personnel profiles and skills
 - Set realistic shift patterns for your operation
 
+## 📁 **Project Versions & File Structure**
+
+### 🌐 **Web Version** (main branch)
+Complete standalone web application:
+```
+├── index.html              # Main web interface
+├── css/styles.css          # Professional styling  
+├── js/                     # Complete application logic
+├── config/settings.json    # System configuration
+├── data/                   # Sample data & templates
+└── docs/                   # Comprehensive documentation
+```
+
+### ☁️ **Google Apps Script Version** (gas-version branch)
+Google Workspace integrated version:
+```
+├── server/
+│   ├── Code.gs             # Main server-side logic
+│   └── SheetsSetup.gs      # Google Sheets configuration
+├── client/
+│   ├── Index.html          # Web app interface
+│   ├── Styles.html         # Material Design styling
+│   └── ClientScript.html   # Client-side JavaScript
+└── docs/
+    └── deployment.md       # GAS deployment guide
+```
+
+### 🔄 **Switch Between Versions**
+- **Web Version**: `git checkout main`
+- **Google Apps Script**: `git checkout gas-version`
+
 ## 📖 Documentation
 
 ### User Documentation
