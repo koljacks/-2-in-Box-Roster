@@ -1,243 +1,140 @@
-# 2-in-Box Roster System for BPO Operations
+# 2-in-Box Roster System - Google Apps Script Version
 
-A comprehensive, web-based roster management system specifically designed for Business Process Outsourcing (BPO) operations. The system implements the **2-in-Box model** where 1 Quality Assurance (QA) professional supports up to 3 teams maximum, with intelligent shift-based assignments and real-time workload management.
+A Google Sheets-based roster management system for BPO operations implementing the 2-in-Box model where 1 QA supports up to 3 teams maximum.
 
 ## 🌟 Key Features
 
-### Core Functionality
-- **Smart Team Management**: Create and organize BPO teams by type, shift, and location
-- **QA Personnel Management**: Manage QA staff with skills, levels, and capacity tracking
-- **Intelligent Assignment Engine**: Automated QA-to-team matching based on multiple criteria
-- **Real-time Dashboard**: Live monitoring of coverage, workload, and system health
-- **Advanced Analytics**: Performance insights, utilization reports, and optimization recommendations
+- **Google Sheets Integration**: All data stored in Google Sheets with automatic sync
+- **Web App Interface**: Professional HTML interface accessible via Google Apps Script
+- **Real-time Collaboration**: Multiple users can work simultaneously
+- **Automatic Backups**: Leverages Google Drive's built-in version history
+- **Cloud Access**: Access from anywhere with Google account permissions
+- **Advanced Formulas**: Google Sheets calculations for reporting and analytics
 
-### Business Rules
-- **1:3 Ratio Enforcement**: Maximum 3 teams per QA (configurable)
-- **Shift-Based Operations**: Morning, afternoon, night, and flexible shifts
-- **Workload Management**: Automatic calculation based on team size and complexity
-- **Skill Matching**: QA expertise alignment with team requirements
-- **Coverage Optimization**: Ensures maximum team coverage with available resources
+## 📋 Setup Instructions
 
-### Team Types Supported
-- **Customer Service**: High-touch customer interactions
-- **Technical Support**: Complex technical problem resolution
-- **Sales**: Revenue-focused outbound and inbound operations
-- **Back Office**: Administrative and data processing tasks
-- **Quality Assurance**: Internal quality monitoring teams
-- **Training**: Staff development and onboarding teams
+### Step 1: Create Google Sheets Structure
+1. Create a new Google Sheets document
+2. Rename it to "2-in-Box Roster System"
+3. Create these sheets (tabs):
+   - `Teams` - Team information and assignments
+   - `QA_Personnel` - QA staff details and capacity
+   - `Assignments` - Active QA-team assignments
+   - `Settings` - System configuration
+   - `Dashboard` - Real-time analytics
+   - `Logs` - Activity tracking
 
-## 🚀 Quick Start
+### Step 2: Deploy Google Apps Script
+1. Open Google Apps Script (script.google.com)
+2. Create a new project
+3. Replace `Code.gs` with the provided server-side code
+4. Add the HTML files for the web interface
+5. Deploy as web app with appropriate permissions
 
-### 5-Minute Setup
-1. **Download** the system files to your computer
-2. **Open** `index.html` in any modern web browser
-3. **Explore** the pre-loaded sample data (realistic BPO scenario)
-4. **Start managing** your teams and QA assignments immediately
-
-### First Steps
-1. **Dashboard Overview**: Review current coverage and alerts
-2. **Add Your Teams**: Replace sample teams with your actual BPO teams
-3. **Add QA Personnel**: Input your quality assurance staff
-4. **Create Assignments**: Let the system suggest optimal QA-team pairings
-5. **Monitor Performance**: Use reports to optimize your operations
-
-## 📋 System Requirements
-
-### Minimum Requirements
-- **Browser**: Chrome 90+, Firefox 88+, Safari 14+, or Edge 90+
-- **JavaScript**: Must be enabled
-- **Storage**: Uses browser localStorage (no database required)
-- **Network**: Works completely offline once loaded
-
-### Recommended Setup
-- **Resolution**: 1024×768 or higher for optimal experience
-- **Memory**: 2GB+ RAM for large datasets (50+ teams)
-- **Server**: Optional HTTP server for team collaboration
+### Step 3: Configure Permissions
+1. Set execution permissions to "Anyone with access"
+2. Configure sharing settings for the spreadsheet
+3. Test the web app deployment
 
 ## 📁 File Structure
 
 ```
-2-in-Box-Roster/
-├── index.html              # Main application interface
-├── README.md               # This file
-├── css/
-│   └── styles.css          # Complete UI styling
-├── js/
-│   ├── data.js            # Core data models & algorithms
-│   ├── roster.js          # Roster management logic
-│   ├── app.js             # UI interactions & rendering
-│   └── config-loader.js   # Configuration management
-├── config/
-│   └── settings.json      # System configuration
-├── data/
-│   ├── sample-data.json   # Realistic BPO sample data
-│   └── templates.json     # Team & QA templates
+GAS-2-in-Box-Roster/
+├── README.md                    # This setup guide
+├── server/
+│   ├── Code.gs                 # Main server-side logic
+│   ├── SheetsAPI.gs            # Google Sheets data operations
+│   ├── RosterLogic.gs          # Assignment algorithms
+│   └── Utilities.gs            # Helper functions
+├── client/
+│   ├── Index.html              # Main web interface
+│   ├── Styles.html             # CSS styling
+│   ├── ClientScript.html       # JavaScript client code
+│   └── Dashboard.html          # Dashboard components
+├── sheets/
+│   ├── TeamsSheet.gs           # Teams sheet setup
+│   ├── QASheet.gs              # QA personnel sheet setup
+│   ├── AssignmentsSheet.gs     # Assignments sheet setup
+│   └── SettingsSheet.gs        # Settings sheet setup
 └── docs/
-    ├── installation.md    # Detailed setup guide
-    ├── usage.md           # Complete user manual
-    └── technical-guide.md # Developer documentation
+    ├── deployment.md           # Detailed deployment guide  
+    ├── sheets-setup.md         # Google Sheets configuration
+    └── user-guide.md           # User manual for GAS version
 ```
 
-## 🔧 Configuration & Customization
+## 🚀 Quick Deployment
 
-### Basic Configuration
-Edit `config/settings.json` to customize:
-```json
-{
-  "system": {
-    "maxTeamsPerQA": 3,        # Adjust the 1:3 ratio
-    "autoSave": true,          # Enable automatic data saving
-    "theme": "light"           # UI theme preference
-  },
-  "shifts": {
-    "morning": { "startTime": "06:00", "endTime": "14:00" },
-    "afternoon": { "startTime": "14:00", "endTime": "22:00" },
-    "night": { "startTime": "22:00", "endTime": "06:00" }
-  }
-}
-```
+### Automated Setup Process
+The system automatically handles:
+- Google Spreadsheet creation with all required sheets
+- Data validation and conditional formatting
+- Sample data initialization for immediate testing
+- Professional web interface deployment
 
-### Sample Data Customization
-- Modify `data/sample-data.json` to match your BPO structure
-- Update team names, sizes, and locations
-- Adjust QA personnel profiles and skills
-- Set realistic shift patterns for your operation
+### Simple 3-Step Deployment
+1. **Create Apps Script Project**: Copy the provided server code
+2. **Add HTML Interface**: Import the client-side files
+3. **Deploy Web App**: Configure permissions and get shareable URL
 
-## 📖 Documentation
+**Total setup time: 10-15 minutes**
 
-### User Documentation
-- **[Installation Guide](docs/installation.md)** - Complete setup instructions for all environments
-- **[User Manual](docs/usage.md)** - Comprehensive guide to all features and workflows
-- **[Best Practices](docs/usage.md#best-practices)** - Optimization strategies and recommendations
+## 📊 Google Sheets Integration
 
-### Technical Documentation
-- **[Technical Guide](docs/technical-guide.md)** - Architecture, APIs, and development information
-- **[Data Models](docs/technical-guide.md#data-models)** - Entity structures and relationships
-- **[Algorithms](docs/technical-guide.md#algorithms)** - Assignment logic and calculations
+### Data Structure
+- **Teams Sheet**: Team details, assignments, coverage status
+- **QA Personnel Sheet**: QA staff, skills, workload tracking  
+- **Assignments Sheet**: Active assignments with timestamps
+- **Dashboard Sheet**: Real-time analytics and charts
+- **Settings Sheet**: Configuration and business rules
 
-## 🎯 Use Cases & Scenarios
+### Advanced Features
+- **Conditional Formatting**: Visual indicators for coverage and workload
+- **Data Validation**: Dropdown lists and input validation
+- **Pivot Tables**: Dynamic reporting and analysis
+- **Charts**: Visual dashboards and trend analysis
+- **Formulas**: Automatic calculations and updates
 
-### Ideal For
-- **BPO Operations Centers**: 50-500 employee facilities
-- **Multi-shift Operations**: 24/7 or extended hour coverage
-- **Quality Management**: Teams requiring dedicated QA oversight
-- **Resource Optimization**: Maximizing QA efficiency across teams
-- **Compliance Tracking**: Industries with strict quality requirements
+## 🔐 Security & Permissions
 
-### Supported Scenarios
-- **Peak Hour Management**: Optimize coverage during high-demand periods
-- **Cross-training Programs**: QAs supporting multiple team types
-- **Capacity Planning**: Forecast QA needs for business growth
-- **Performance Analysis**: Track and improve QA effectiveness
-
-## 🔍 Advanced Features
-
-### Smart Assignment Engine
-- **Multi-factor Scoring**: Considers shift, skills, workload, and experience
-- **Conflict Detection**: Prevents over-assignment and scheduling conflicts
-- **Optimization Suggestions**: Recommends improvements to current assignments
-
-### Analytics & Reporting
-- **Coverage Analysis**: Real-time team coverage monitoring
-- **Utilization Reports**: QA workload and efficiency metrics  
-- **Skill Gap Analysis**: Identifies training and hiring needs
-- **Performance Insights**: Trends and optimization opportunities
-
-### Data Management
-- **Import/Export**: JSON-based data portability
-- **Backup/Restore**: Complete system state preservation
-- **Template System**: Reusable team and QA configurations
-- **Audit Trail**: Track changes and assignment history
-
-## 🛠️ Installation Options
-
-### Option 1: Local Installation (Recommended for individuals)
-```bash
-# Download and extract files
-# Open index.html in browser
-# No additional setup required
-```
-
-### Option 2: Web Server Installation (Recommended for teams)
-```bash
-# Upload files to web server
-# Configure HTTPS (optional but recommended)
-# Share URL with team members
-```
-
-### Option 3: Intranet Deployment (Enterprise)
-```bash
-# Deploy to company intranet server
-# Configure access controls
-# Integrate with existing systems
-```
-
-## 🔒 Security & Privacy
+### Access Control
+- **Owner**: Full administrative access
+- **Editor**: Can modify teams and assignments
+- **Viewer**: Read-only access to reports and dashboards
 
 ### Data Security
-- **Local Storage**: All data stored in browser localStorage by default
-- **No External Dependencies**: Works completely offline
-- **Export Control**: Users control data export and sharing
-- **Clean Sessions**: Easy data cleanup when using shared computers
+- **Google Drive Security**: Enterprise-grade data protection
+- **Audit Trails**: Complete activity logging
+- **Version History**: Automatic backup and recovery
+- **Sharing Controls**: Granular permission management
 
-### Enterprise Considerations
-- **HTTPS Deployment**: Recommended for web server installations
-- **Access Controls**: Implement at server level if needed
-- **Data Backup**: Regular export recommended for business continuity
-- **Compliance**: Suitable for industries with data protection requirements
+## 📈 Advantages of GAS Version
 
-## 🤝 Support & Community
+✅ **Real-time Collaboration**: Multiple users simultaneously  
+✅ **Automatic Sync**: No manual save required  
+✅ **Cloud Storage**: Accessible from anywhere  
+✅ **Built-in Security**: Google enterprise security  
+✅ **Version Control**: Automatic backup and history  
+✅ **Integration Ready**: Works with other Google Workspace tools  
+✅ **Scalable**: Handles large datasets efficiently  
+✅ **Cost Effective**: Leverages existing Google Workspace licenses  
 
-### Getting Help
-1. **Check Documentation**: Most questions answered in user manual
-2. **Review Troubleshooting**: Common issues covered in installation guide
-3. **Browser Console**: Check for error messages and warnings
-4. **Sample Scenarios**: Use included demo data to verify functionality
+## 🔧 Customization
 
-### Contributing
-- **Feature Requests**: Suggest improvements based on BPO experience
-- **Bug Reports**: Report issues with detailed reproduction steps
-- **Documentation**: Help improve guides and examples
-- **Translations**: Assist with internationalization needs
+### Business Rules
+Easily modify in the Settings sheet:
+- Maximum teams per QA
+- Shift definitions and timings
+- Team types and categories
+- QA levels and capacities
+- Workload calculation factors
 
-## 📊 Performance & Scalability
-
-### Tested Limits
-- **Teams**: Successfully tested with 100+ teams
-- **QA Personnel**: Handles 50+ QA staff efficiently  
-- **Assignments**: Manages 200+ active assignments
-- **Data Storage**: Limited by browser localStorage (~10MB typical limit)
-
-### Optimization Tips
-- **Regular Cleanup**: Archive inactive teams and assignments
-- **Data Export**: Periodic backup for large datasets
-- **Browser Choice**: Chrome recommended for best performance
-- **Hardware**: Modern computer recommended for large operations
-
-## 📈 Roadmap & Future Enhancements
-
-### Planned Features
-- **Multi-language Support**: Internationalization for global BPOs
-- **Advanced Reporting**: Enhanced analytics and custom reports
-- **Integration APIs**: Connect with HR and workforce management systems
-- **Mobile Optimization**: Improved mobile device support
-- **Automated Scheduling**: AI-powered assignment optimization
-
-### Long-term Vision
-- **Cloud Integration**: Optional cloud storage and synchronization
-- **Real-time Collaboration**: Multi-user simultaneous editing
-- **Predictive Analytics**: Machine learning for capacity planning
-- **Compliance Modules**: Industry-specific regulatory support
+### Reporting
+Create custom reports using:
+- Google Sheets pivot tables
+- Built-in chart functions
+- Custom formulas and functions
+- Data Studio integration
 
 ---
 
-## 🏆 Why Choose 2-in-Box Roster System?
-
-✅ **Purpose-Built for BPO**: Designed specifically for business process outsourcing operations  
-✅ **Zero Infrastructure**: No servers, databases, or complex setup required  
-✅ **Immediate Value**: Start optimizing your QA assignments in minutes  
-✅ **Comprehensive Solution**: Handles the complete roster management lifecycle  
-✅ **Cost-Effective**: Free to use with no licensing fees or subscriptions  
-✅ **Scalable**: Grows with your business from small teams to large operations  
-
-**Transform your BPO quality management today** - Download and start using the 2-in-Box Roster System immediately!
+**Ready to get started?** Follow the deployment guide to set up your Google Apps Script version of the 2-in-Box Roster System!
